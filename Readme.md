@@ -1,9 +1,9 @@
-# Hybrid Quantum-Classical Cyber-Physical System for Hydroponic Lettuce Optimization
+# Hybrid Quantum-Classical Cyber-Physical System for Hydroponic Tulsi Optimization
 
 ## Overview
-This repository contains the methodology and codebase for a hybrid quantum-classical optimization framework applied to a controlled-environment hydroponics system cultivating *Lactuca sativa* (Lettuce). The system bridges classical Deep Learning with Quantum Computing to form a continuous closed feedback loop. 
+This repository contains the methodology and codebase for a hybrid quantum-classical optimization framework applied to a controlled-environment hydroponics system cultivating *Ocimum tenuiflorum* (Tulsi). The system bridges classical Deep Learning with Quantum Computing to form a continuous closed feedback loop. 
 
-Classical neural networks handle **perception** by parsing noisy time-series sensor data to predict a continuous Plant Health Index. Utilizing this index, a Quantum Computer handles **prescriptive action** by mapping hardware configurations to a quantum optimization landscape, finding the exact operational state that maximizes lettuce health while strictly minimizing electricity consumption.
+Classical neural networks handle **perception** by parsing noisy time-series sensor data to predict a continuous Plant Health Index. Utilizing this index, a Quantum Computer handles **prescriptive action** by mapping hardware configurations to a quantum optimization landscape, finding the exact operational state that maximizes tulsi health while strictly minimizing electricity consumption.
 
 ## Core Architecture: The Hybrid Loop
 1. **Classical AI (Perception):** A predictive time-series neural network maps environmental inputs (pH, EC, ambient temperature, humidity) to a decimal Health Index between 0.0 (critical) and 1.0 (optimal peak health). 
@@ -17,7 +17,7 @@ To map the physical hydroponics environment to a quantum processor, we translate
 * **q2 (Cooler State):** Maps to +1 (OFF) or -1 (ON).
 
 ### The Cost Function
-The goal is to minimize a multi-objective cost function that balances electricity consumption against a penalty for endangering the predicted Lettuce Health Index. 
+The goal is to minimize a multi-objective cost function that balances electricity consumption against a penalty for endangering the predicted Tulsi Health Index. 
 
 ### The Problem Hamiltonian
 When mapped to Pauli-Z operators, the cost function yields the Problem Hamiltonian, which is composed of:
@@ -34,7 +34,6 @@ To ensure computational efficiency and address the constraints of the Noisy Inte
 
 | Component | Selected Technology | Academic Justification & Use |
 | :--- | :--- | :--- |
-| **Classical Perception** | **Gated Recurrent Unit (GRU)** | Detects rapid shifts in time-series environmental sensor data with significantly lower computational overhead than transformer models. |
 | **Quantum Algorithm** | **Variational Quantum Eigensolver (VQE)** | The industry standard for near-term hybrid optimization. Highly publishable and tailored perfectly for current NISQ-era constraints. |
 | **Circuit Ansatz** | **`RealAmplitudes` (Linear Entanglement)** | A parameterized hardware-efficient quantum circuit that minimizes gate depth, dramatically lowering the risk of decoherence errors on cloud-based quantum processors. |
 | **Classical Optimizer** | **SPSA** | Simultaneous Perturbation Stochastic Approximation. Efficiently handles and navigates the inherent computational readout noise of cloud-based IBM quantum backends. |
@@ -44,8 +43,7 @@ To ensure computational efficiency and address the constraints of the Noisy Inte
 To rigorously evaluate the framework's performance, a benchmarking module pits the Qiskit VQE against classical heuristic optimization algorithms (Simulated Annealing and Genetic Algorithms). The algorithms are compared side-by-side on convergence runtime, computational resource overhead, and the absolute accuracy of finding the global minimum. This establishes a baseline proving the viability of VQE as quantum hardware scales toward supremacy.
 
 ## Repository Structure
-* `hydro_data.csv`: Time-series metrics (electricity consumption vs. lettuce efficiency indicators like maceration data, leaf area, and wet/dry biomass).
+* `tulsi_synthetic_data.xlsx`: Time-series metrics (electricity consumption vs. tulsi efficiency indicators like maceration data, leaf area, and wet/dry biomass).
 * `1_generate_data.py`: Simulates the biological digital twin to establish baselines and synthesize nominal growth and energy curves.
-* `2_train_model.py`: Compiles the PyTorch GRU model to forecast the continuous Health Index.
 * `3_run_quantum.py`: Executes the Qiskit VQE optimizer loop on IBM Quantum infrastructure.
 * `4_benchmark.py`: Runs Simulated Annealing to benchmark against the VQE performance.

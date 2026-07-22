@@ -3,7 +3,6 @@ import sys
 
 scripts = [
     "generate_data.py",
-    "train_model.py",
     "run_quantum.py",
     "benchmark.py",
 ]

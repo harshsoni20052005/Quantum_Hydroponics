@@ -12,8 +12,8 @@ the SPSA classical optimizer to find the ground-state (minimum-energy)
     q₁  →  LED Array    (+1 = LOW, −1 = HIGH)
     q₂  →  Cooler       (+1 = OFF, −1 = ON)
 
-The Health Index H produced by 2_train_model.py informs the penalty term,
-ensuring the solver never drops lettuce health below a configurable threshold.
+The Health Index H informs the penalty term,
+ensuring the solver never drops tulsi health below a configurable threshold.
 
 Backends supported
 ──────────────────
@@ -155,7 +155,7 @@ def build_hamiltonian(health_index: float) -> SparsePauliOp:
 
     Parameters
     ----------
-    health_index : float — latest predicted H from the GRU model ∈ [0, 1]
+    health_index : float — latest predicted H ∈ [0, 1]
 
     Returns
     -------
@@ -207,7 +207,7 @@ def build_hamiltonian(health_index: float) -> SparsePauliOp:
 # ─────────────────────────────────────────────
 # VQE execution
 # ─────────────────────────────────────────────
-def run_vqe(hamiltonian: SparsePauliOp) -> MinimumEigensolverResult:
+def run_vqe(hamiltonian: SparsePauliOp) -> tuple[MinimumEigensolverResult, RealAmplitudes]:
     """
     Execute the Variational Quantum Eigensolver using:
         Ansatz   : RealAmplitudes (linear entanglement, reps=3)
@@ -244,7 +244,7 @@ def run_vqe(hamiltonian: SparsePauliOp) -> MinimumEigensolverResult:
     # ── VQE ────────────────────────────────────────────────────────────────
     vqe    = VQE(estimator=estimator, ansatz=ansatz, optimizer=spsa_optimizer)
     result = vqe.compute_minimum_eigenvalue(hamiltonian)
-    return result
+    return result, ansatz
 
 
 # Callback to log SPSA convergence
@@ -265,26 +265,17 @@ def _spsa_callback(
 # ─────────────────────────────────────────────
 # Ground-state decoding
 # ─────────────────────────────────────────────
-def decode_result(result: MinimumEigensolverResult) -> dict[str, Any]:
+def decode_result(result: MinimumEigensolverResult, ansatz: RealAmplitudes) -> dict[str, Any]:
     """
     Extract the optimal eigenstate from the VQE result and map it to the
     physical hardware configuration with the lowest energy (cost).
     """
+    from qiskit.quantum_info import Statevector
     eigenvalue  = float(result.eigenvalue.real)
-    eigenstate  = result.eigenstate          # dict[bitstring, amplitude] or array
-
-    # Determine the most-probable bitstring
-    if hasattr(eigenstate, "to_dict"):
-        probs       = {k: abs(v) ** 2 for k, v in eigenstate.to_dict().items()}
-    elif isinstance(eigenstate, dict):
-        probs       = {k: abs(v) ** 2 for k, v in eigenstate.items()}
-    else:
-        # Statevector array
-        sv          = np.asarray(eigenstate).flatten()
-        probs       = {
-            format(i, f"0{N_QUBITS}b"): abs(sv[i]) ** 2
-            for i in range(len(sv))
-        }
+    
+    # Determine the most-probable bitstring using Statevector
+    sv = Statevector(ansatz.assign_parameters(result.optimal_point))
+    probs = sv.probabilities_dict()
 
     # Most probable computational basis state
     optimal_bitstring = max(probs, key=probs.get)
@@ -322,17 +313,16 @@ def main(health_index: float = 0.72) -> None:
     Parameters
     ----------
     health_index : float
-        The most recent Plant Health Index output from the GRU model.
+        The most recent Plant Health Index.
         Defaults to 0.72 for standalone testing.
-        In production, pass the live inference result from 2_train_model.py.
     """
     log.info("Starting VQE optimisation  (H = %.4f)", health_index)
 
     hamiltonian = build_hamiltonian(health_index)
     log.info("Hamiltonian:\n%s", hamiltonian)
 
-    result = run_vqe(hamiltonian)
-    output = decode_result(result)
+    result, ansatz = run_vqe(hamiltonian)
+    output = decode_result(result, ansatz)
     output["input_health_index"] = health_index
     output["alpha"] = ALPHA
     output["beta"]  = BETA
@@ -352,7 +342,7 @@ if __name__ == "__main__":
         "--health-index",
         type=float,
         default=0.72,
-        help="Plant Health Index from GRU inference (default: 0.72)",
+        help="Plant Health Index (default: 0.72)",
     )
     args = parser.parse_args()
     main(health_index=args.health_index)

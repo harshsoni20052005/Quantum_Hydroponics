@@ -17,10 +17,11 @@
 # ── Data Processing ───────────────────────────────────────────────
 numpy>=1.26,<2.0
 pandas>=2.2
+openpyxl>=3.1
 scikit-learn>=1.4
 
-# ── Deep Learning (Classical Perception) ─────────────────────────
-torch>=2.2                      # PyTorch — GRU model
+# ── Deep Learning (Classical Perception & RL) ─────────────────────────
+torch>=2.2                      # PyTorch — DRQN model
 # torchvision and torchaudio not required for this project
 
 # ── Quantum Computing (Qiskit stack) ─────────────────────────────

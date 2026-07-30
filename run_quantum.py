@@ -26,6 +26,10 @@ License : MIT
 
 from __future__ import annotations
 
+import os
+from dotenv import load_dotenv
+load_dotenv()
+
 import json
 import logging
 import os
@@ -223,12 +227,19 @@ def run_vqe(hamiltonian: SparsePauliOp) -> tuple[MinimumEigensolverResult, RealA
         entanglement= "linear",
         reps        = 3,
     )
+    
+    # Save a diagram of the ansatz circuit (decompose to show internal gates)
+    try:
+        ansatz.decompose().draw(output="mpl", filename="ansatz_circuit.png")
+        log.info("Ansatz circuit diagram saved to 'ansatz_circuit.png'")
+    except Exception as e:
+        log.warning("Could not generate circuit diagram (is matplotlib installed?): %s", e)
 
     # ── Classical optimizer ────────────────────────────────────────────────
     spsa_optimizer = SPSA(
         maxiter = SPSA_MAX_ITER,
         last_avg= SPSA_LAST_AVG,
-        callback= _spsa_callback,
+        callback= _spsa_callback,   
     )
 
     # ── Estimator primitive ────────────────────────────────────────────────

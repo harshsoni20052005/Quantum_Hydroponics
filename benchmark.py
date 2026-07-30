@@ -198,55 +198,93 @@ def benchmark_one(
 # ─────────────────────────────────────────────
 def plot_benchmark(all_results: list[dict[str, Any]]) -> None:
     health_vals = [r["health_index"]    for r in all_results]
+    
+    # ── Extraction ────────────────────────────────────────────────────────
     vqe_gaps    = [r["vqe"]["energy_gap_to_exact"]                          for r in all_results]
     sa_gaps     = [r["simulated_annealing"]["energy_gap_to_exact"]          for r in all_results]
     ga_gaps     = [r["genetic_algorithm"]["energy_gap_to_exact"]            for r in all_results]
     qrl_gaps    = [r["qrl"]["energy_gap_to_exact"]                          for r in all_results]
     drqn_gaps   = [r["drqn"]["energy_gap_to_exact"]                         for r in all_results]
+    
+    vqe_times   = [r["vqe"]["wall_time_s"]                                  for r in all_results]
     sa_times    = [r["simulated_annealing"]["wall_time_s_mean"]             for r in all_results]
     ga_times    = [r["genetic_algorithm"]["wall_time_s_mean"]               for r in all_results]
     qrl_times   = [r["qrl"]["wall_time_s_mean"]                             for r in all_results]
     drqn_times  = [r["drqn"]["wall_time_s_mean"]                            for r in all_results]
-    vqe_times   = [r["vqe"]["wall_time_s"]                                  for r in all_results]
+    
+    sa_conv     = [r["simulated_annealing"]["convergence_mean"]             for r in all_results]
+    ga_conv     = [r["genetic_algorithm"]["convergence_mean"]               for r in all_results]
+    qrl_conv    = [r["qrl"]["convergence_mean"]                             for r in all_results]
+    drqn_conv   = [r["drqn"]["convergence_mean"]                            for r in all_results]
+    
+    sa_std      = [r["simulated_annealing"]["energy_std"]                   for r in all_results]
+    ga_std      = [r["genetic_algorithm"]["energy_std"]                     for r in all_results]
+    qrl_std     = [r["qrl"]["energy_std"]                                   for r in all_results]
+    drqn_std    = [r["drqn"]["energy_std"]                                  for r in all_results]
 
-    fig, axes = plt.subplots(1, 2, figsize=(13, 5))
-    fig.suptitle("Quantum vs Classical Benchmark — Hydroponic Ising Optimizer",
-                 fontsize=14, fontweight="bold")
-
-    # ── Panel 1: Energy gap to exact ground state ─────────────────────────
-    ax = axes[0]
+    fig, axes = plt.subplots(2, 2, figsize=(15, 10))
+    fig.suptitle("Quantum vs Classical Benchmark — Comprehensive Analysis",
+                 fontsize=16, fontweight="bold")
+    
     x  = np.arange(len(health_vals))
     w  = 0.15
-    ax.bar(x - 2*w, vqe_gaps,  width=w, label="VQE",                color="#4C72B0", alpha=0.9)
-    ax.bar(x - 1*w, sa_gaps,   width=w, label="Simulated Annealing", color="#DD8452", alpha=0.9)
-    ax.bar(x,       ga_gaps,   width=w, label="Genetic Algorithm",   color="#55A868", alpha=0.9)
-    ax.bar(x + 1*w, qrl_gaps,  width=w, label="QRL",                 color="#C44E52", alpha=0.9)
-    ax.bar(x + 2*w, drqn_gaps, width=w, label="DRQN",                color="#8172B2", alpha=0.9)
+    colors = {"VQE": "#4C72B0", "SA": "#DD8452", "GA": "#55A868", "QRL": "#C44E52", "DRQN": "#8172B2"}
+
+    # ── Panel 1: Energy gap to exact ground state ─────────────────────────
+    ax = axes[0, 0]
+    ax.bar(x - 2*w, vqe_gaps,  width=w, label="VQE",                color=colors["VQE"], alpha=0.9)
+    ax.bar(x - 1*w, sa_gaps,   width=w, label="Simulated Annealing", color=colors["SA"], alpha=0.9)
+    ax.bar(x,       ga_gaps,   width=w, label="Genetic Algorithm",   color=colors["GA"], alpha=0.9)
+    ax.bar(x + 1*w, qrl_gaps,  width=w, label="QRL",                 color=colors["QRL"], alpha=0.9)
+    ax.bar(x + 2*w, drqn_gaps, width=w, label="DRQN",                color=colors["DRQN"], alpha=0.9)
     ax.set_xticks(x)
     ax.set_xticklabels([f"H={h}" for h in health_vals])
-    ax.set_ylabel("Energy Gap to Exact Minimum  (lower = better)")
-    ax.set_title("Solution Quality")
+    ax.set_ylabel("Energy Gap to Exact Minimum (lower = better)")
+    ax.set_title("Solution Quality (Accuracy)")
     ax.legend()
     ax.axhline(0, color="black", linewidth=0.8, linestyle="--")
     ax.grid(axis="y", alpha=0.3)
 
     # ── Panel 2: Wall-clock time ───────────────────────────────────────────
-    ax = axes[1]
-    ax.bar(x - 2*w, vqe_times,  width=w, label="VQE",                color="#4C72B0", alpha=0.9)
-    ax.bar(x - 1*w, sa_times,   width=w, label="Simulated Annealing", color="#DD8452", alpha=0.9)
-    ax.bar(x,       ga_times,   width=w, label="Genetic Algorithm",   color="#55A868", alpha=0.9)
-    ax.bar(x + 1*w, qrl_times,  width=w, label="QRL",                 color="#C44E52", alpha=0.9)
-    ax.bar(x + 2*w, drqn_times, width=w, label="DRQN",                color="#8172B2", alpha=0.9)
+    ax = axes[0, 1]
+    ax.bar(x - 2*w, vqe_times,  width=w, label="VQE",                color=colors["VQE"], alpha=0.9)
+    ax.bar(x - 1*w, sa_times,   width=w, label="Simulated Annealing", color=colors["SA"], alpha=0.9)
+    ax.bar(x,       ga_times,   width=w, label="Genetic Algorithm",   color=colors["GA"], alpha=0.9)
+    ax.bar(x + 1*w, qrl_times,  width=w, label="QRL",                 color=colors["QRL"], alpha=0.9)
+    ax.bar(x + 2*w, drqn_times, width=w, label="DRQN",                color=colors["DRQN"], alpha=0.9)
     ax.set_xticks(x)
     ax.set_xticklabels([f"H={h}" for h in health_vals])
-    ax.set_ylabel("Wall-clock Time (s)")
-    ax.set_title("Computational Overhead")
-    ax.legend()
+    ax.set_ylabel("Wall-clock Time (seconds)")
+    ax.set_title("Computational Overhead (Speed)")
+    ax.grid(axis="y", alpha=0.3)
+
+    # ── Panel 3: Convergence Iterations ────────────────────────────────────
+    ax = axes[1, 0]
+    ax.bar(x - 1.5*w, sa_conv,   width=w, label="Simulated Annealing", color=colors["SA"], alpha=0.9)
+    ax.bar(x - 0.5*w, ga_conv,   width=w, label="Genetic Algorithm",   color=colors["GA"], alpha=0.9)
+    ax.bar(x + 0.5*w, qrl_conv,  width=w, label="QRL",                 color=colors["QRL"], alpha=0.9)
+    ax.bar(x + 1.5*w, drqn_conv, width=w, label="DRQN",                color=colors["DRQN"], alpha=0.9)
+    ax.set_xticks(x)
+    ax.set_xticklabels([f"H={h}" for h in health_vals])
+    ax.set_ylabel("Iterations to Converge")
+    ax.set_title("Algorithmic Efficiency (Convergence)")
+    ax.grid(axis="y", alpha=0.3)
+    
+    # ── Panel 4: Standard Deviation (Stability) ───────────────────────────
+    ax = axes[1, 1]
+    ax.bar(x - 1.5*w, sa_std,   width=w, label="Simulated Annealing", color=colors["SA"], alpha=0.9)
+    ax.bar(x - 0.5*w, ga_std,   width=w, label="Genetic Algorithm",   color=colors["GA"], alpha=0.9)
+    ax.bar(x + 0.5*w, qrl_std,  width=w, label="QRL",                 color=colors["QRL"], alpha=0.9)
+    ax.bar(x + 1.5*w, drqn_std, width=w, label="DRQN",                color=colors["DRQN"], alpha=0.9)
+    ax.set_xticks(x)
+    ax.set_xticklabels([f"H={h}" for h in health_vals])
+    ax.set_ylabel("Energy Standard Deviation (lower = better)")
+    ax.set_title("Reproducibility (Stability)")
     ax.grid(axis="y", alpha=0.3)
 
     plt.tight_layout()
-    plt.savefig(FIGURE_FILE, dpi=150, bbox_inches="tight")
-    log.info("Benchmark figure saved → %s", FIGURE_FILE)
+    plt.savefig(FIGURE_FILE, dpi=200, bbox_inches="tight")
+    log.info("Comprehensive benchmark figure saved → %s", FIGURE_FILE)
 
 
 # ─────────────────────────────────────────────

@@ -10,7 +10,7 @@ the SPSA classical optimizer to find the ground-state (minimum-energy)
 
     q₀  →  Water Pump   (+1 = OFF, −1 = ON)
     q₁  →  LED Array    (+1 = LOW, −1 = HIGH)
-    q₂  →  Cooler       (+1 = OFF, −1 = ON)
+    q₂  →  AC       (+1 = OFF, −1 = ON)
 
 The Health Index H informs the penalty term,
 ensuring the solver never drops tulsi health below a configurable threshold.
@@ -78,9 +78,9 @@ HEALTH_THRESHOLD = 0.70
 
 # Baseline hardware power draw (Watts) for each qubit when ON
 POWER_BASELINE  = {
-    "pump_w"   : 45.0,
-    "led_w"    : 150.0,
-    "cooler_w" : 80.0,
+    "pump_w"   : 18.0,
+    "led_w"    : 40.0,
+    "ac_w" : 3100.0,
 }
 TOTAL_BASELINE_W = sum(POWER_BASELINE.values())   # normalisation denominator
 
@@ -105,14 +105,14 @@ class HardwareState:
     """
     pump_on  : bool
     led_high : bool
-    cooler_on: bool
+    ac_on: bool
 
     @property
     def label(self) -> str:
         return (
             f"Pump={'ON' if self.pump_on else 'OFF'}  "
             f"LED={'HIGH' if self.led_high else 'LOW'}  "
-            f"Cooler={'ON' if self.cooler_on else 'OFF'}"
+            f"AC={'ON' if self.ac_on else 'OFF'}"
         )
 
     @property
@@ -120,7 +120,7 @@ class HardwareState:
         return (
             (POWER_BASELINE["pump_w"]   if self.pump_on   else POWER_BASELINE["pump_w"]   * 0.05)
             + (POWER_BASELINE["led_w"]  if self.led_high  else POWER_BASELINE["led_w"]    * 0.15)
-            + (POWER_BASELINE["cooler_w"] if self.cooler_on else 0.0)
+            + (POWER_BASELINE["ac_w"] if self.ac_on else 0.0)
         )
 
 
@@ -133,7 +133,7 @@ def bitstring_to_hardware(bitstring: str) -> HardwareState:
     return HardwareState(
         pump_on  = bits[-1] == "1",   # q₀ rightmost
         led_high = bits[-2] == "1",   # q₁
-        cooler_on= bits[-3] == "1",   # q₂
+        ac_on= bits[-3] == "1",   # q₂
     )
 
 
@@ -152,10 +152,10 @@ def build_hamiltonian(health_index: float) -> SparsePauliOp:
 
     Health penalty logic
     ────────────────────
-    If H < HEALTH_THRESHOLD, turning OFF the pump AND cooler simultaneously is
+    If H < HEALTH_THRESHOLD, turning OFF the pump AND ac simultaneously is
     dangerous (nutrient stagnation + thermal stress).  We elevate c₀₂ sharply.
     Turning off LEDs when H is already low also suppresses photosynthesis, so
-    we couple LED–cooler with a moderate penalty.
+    we couple LED–ac with a moderate penalty.
 
     Parameters
     ----------
@@ -169,7 +169,7 @@ def build_hamiltonian(health_index: float) -> SparsePauliOp:
     # Normalised linear energy costs  (ON = eigenvalue −1 reduces H)
     c0 = ALPHA * (POWER_BASELINE["pump_w"]    / TOTAL_BASELINE_W)
     c1 = ALPHA * (POWER_BASELINE["led_w"]     / TOTAL_BASELINE_W)
-    c2 = ALPHA * (POWER_BASELINE["cooler_w"]  / TOTAL_BASELINE_W)
+    c2 = ALPHA * (POWER_BASELINE["ac_w"]  / TOTAL_BASELINE_W)
 
     # Base quadratic coupling (mild — prefers co-activation)
     c01 = 0.05
@@ -179,10 +179,10 @@ def build_hamiltonian(health_index: float) -> SparsePauliOp:
     # ── Health-driven penalty escalation ─────────────────────────────────
     deficit = max(0.0, HEALTH_THRESHOLD - health_index)
 
-    # Pump–cooler simultaneous-off penalty (nutrient + heat risk)
+    # Pump–ac simultaneous-off penalty (nutrient + heat risk)
     c02 += BETA * deficit * 2.5
 
-    # LED–cooler coupling (low light + high heat is lethal)
+    # LED–ac coupling (low light + high heat is lethal)
     c12 += BETA * deficit * 1.5
 
     # Pump–LED coupling (dark + stagnant water)
@@ -245,9 +245,13 @@ def run_vqe(hamiltonian: SparsePauliOp) -> tuple[MinimumEigensolverResult, RealA
     # ── Estimator primitive ────────────────────────────────────────────────
     if USE_REAL_HW:
         log.info("Connecting to IBM Quantum backend: %s", IBM_BACKEND)
-        service  = QiskitRuntimeService(channel="ibm_quantum", token=IBM_TOKEN)
-        backend  = service.backend(IBM_BACKEND)
-        estimator= RuntimeEstimator(backend=backend)
+        try:
+            service  = QiskitRuntimeService(channel="ibm_quantum_platform", token=IBM_TOKEN)
+            backend  = service.backend(IBM_BACKEND)
+            estimator= RuntimeEstimator(backend=backend)
+        except Exception as e:
+            log.warning("IBM Quantum backend failed (%s). Falling back to local simulation.", e)
+            estimator = StatevectorEstimator()
     else:
         log.info("Using local StatevectorEstimator (noise-free simulation).")
         estimator = StatevectorEstimator()
@@ -305,7 +309,7 @@ def decode_result(result: MinimumEigensolverResult, ansatz: RealAmplitudes) -> d
         "hardware_state"      : {
             "pump_on"  : hw_state.pump_on,
             "led_high" : hw_state.led_high,
-            "cooler_on": hw_state.cooler_on,
+            "ac_on": hw_state.ac_on,
         },
         "label"               : hw_state.label,
         "estimated_power_w"   : hw_state.estimated_power_w,

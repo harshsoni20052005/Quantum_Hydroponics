@@ -2,7 +2,7 @@
 
 This repository contains the methodology and codebase for a **Hybrid Quantum-Classical Cyber-Physical System** designed to optimize a controlled-environment hydroponic **Tulsi** (*Ocimum tenuiflorum*) farm. 
 
-The primary goal is to find the exact hardware operational states (Water Pump, LED Array, Cooler) that strictly minimize electricity consumption without harming the Tulsi plant's health.
+The primary goal is to find the exact hardware operational states (Water Pump, LED Array, AC) that strictly minimize electricity consumption without harming the Tulsi plant's health.
 
 Below is a precise breakdown of every script in this project, what they are responsible for, what tools/libraries they use, and what their outputs are upon execution.
 
@@ -34,7 +34,7 @@ Below is a precise breakdown of every script in this project, what they are resp
   - `qiskit` (Statevector primitive)
   - `qiskit_algorithms` (VQE, RealAmplitudes Ansatz)
   - `SPSA` (Simultaneous Perturbation Stochastic Approximation optimizer, which is robust to quantum noise).
-- **Result on Execution:** Prints the exact, most energy-efficient hardware state (e.g., Pump: ON, LED: LOW, Cooler: OFF) to the terminal. It calculates the minimum eigenvalue and saves the mathematical state vector results to `quantum_results.json`.
+- **Result on Execution:** Prints the exact, most energy-efficient hardware state (e.g., Pump: ON, LED: LOW, AC: OFF) to the terminal. It calculates the minimum eigenvalue and saves the mathematical state vector results to `quantum_results.json`.
 
 ---
 

@@ -4,9 +4,9 @@
   "hardware_state": {
     "pump_on": false,
     "led_high": true,
-    "cooler_on": true
+    "ac_on": true
   },
-  "label": "Pump=OFF  LED=HIGH  Cooler=ON",
+  "label": "Pump=OFF  LED=HIGH  AC=ON",
   "estimated_power_w": 232.25,
   "convergence_curve": [
     -0.07981612668097912,

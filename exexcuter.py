@@ -2,7 +2,7 @@ import subprocess
 import sys
 
 scripts = [
-    "generate_data.py",
+    # "generate_data.py",
     "run_quantum.py",
     "benchmark.py",
 ]

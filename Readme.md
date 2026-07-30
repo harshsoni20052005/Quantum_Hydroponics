@@ -14,7 +14,7 @@ Classical neural networks handle **perception** by parsing noisy time-series sen
 To map the physical hydroponics environment to a quantum processor, we translate the optimization problem into an **Ising Hamiltonian**. We define a **3-qubit system** representing our core hardware variables:
 * **q0 (Water Pump State):** Maps to +1 (OFF) or -1 (ON).
 * **q1 (LED Array State):** Maps to +1 (LOW) or -1 (HIGH).
-* **q2 (Cooler State):** Maps to +1 (OFF) or -1 (ON).
+* **q2 (AC State):** Maps to +1 (OFF) or -1 (ON).
 
 ### The Cost Function
 The goal is to minimize a multi-objective cost function that balances electricity consumption against a penalty for endangering the predicted Tulsi Health Index. 
@@ -22,7 +22,7 @@ The goal is to minimize a multi-objective cost function that balances electricit
 ### The Problem Hamiltonian
 When mapped to Pauli-Z operators, the cost function yields the Problem Hamiltonian, which is composed of:
 * **Linear Terms:** Represent the base electricity consumption cost of running individual hardware components.
-* **Quadratic Terms:** Represent correlated penalties (e.g., dynamically elevating the "energy" of the system if the algorithm attempts to turn off both the pump and cooler while ambient temperature is dangerously high).
+* **Quadratic Terms:** Represent correlated penalties (e.g., dynamically elevating the "energy" of the system if the algorithm attempts to turn off both the pump and ac while ambient temperature is dangerously high).
 
 ## Quantum Optimization
 The framework relies on the **Rayleigh-Ritz variational principle**, which states that the expectation value of the Hamiltonian for any parameterized trial state is always greater than or equal to the true ground state energy (lowest eigenvalue).

@@ -90,7 +90,7 @@ SPSA_LAST_AVG   = 50          # average over final N iterations
 
 # IBM backend  (set env IBMQ_TOKEN and IBMQ_BACKEND to use real hardware)
 IBM_TOKEN       = os.getenv("IBMQ_TOKEN",   "")
-IBM_BACKEND     = os.getenv("IBMQ_BACKEND", "ibm_sherbrooke")
+IBM_BACKEND     = os.getenv("IBMQ_BACKEND", "ibm_fez")
 USE_REAL_HW     = bool(IBM_TOKEN) and IBM_RUNTIME_AVAILABLE
 
 

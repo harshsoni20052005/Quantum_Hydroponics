@@ -1,4 +1,5 @@
 # Hybrid Quantum-Classical Cyber-Physical System for Hydroponic Tulsi Optimization
+--- Sorted things
 
 ## Overview
 This repository contains the methodology and codebase for a hybrid quantum-classical optimization framework applied to a controlled-environment hydroponics system cultivating *Ocimum tenuiflorum* (Tulsi). The system bridges classical Deep Learning with Quantum Computing to form a continuous closed feedback loop. 
